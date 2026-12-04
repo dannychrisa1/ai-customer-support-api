@@ -1,4 +1,9 @@
-import { ArgumentsHost, ExceptionFilter, HttpException } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  ExceptionFilter,
+  HttpException,
+  Logger,
+} from '@nestjs/common';
 
 export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
@@ -18,9 +23,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
         exceptionResponse !== null &&
         'message' in exceptionResponse
       ) {
-        const responseMessage = (
-          exceptionResponse as { message?: unknown }
-        ).message;
+        const responseMessage = (exceptionResponse as { message?: unknown })
+          .message;
 
         if (typeof responseMessage === 'string') {
           formattedMessage = responseMessage;
@@ -38,6 +42,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
         statusCode: status,
       });
     } else {
+      if (exception instanceof Error) {
+        this.logger.error(
+          exception.message,
+          exception.stack,
+          HttpExceptionFilter.name,
+        );
+      } else {
+        this.logger.error(exception);
+      }
+
       response.status(500).json({
         success: false,
         message: 'Internal server error',
@@ -45,4 +59,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
       });
     }
   }
+
+  private readonly logger = new Logger(HttpExceptionFilter.name);
 }
