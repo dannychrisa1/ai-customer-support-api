@@ -16,8 +16,8 @@ export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}
 
   @Get()
-  findAll() {
-    const tickets = this.ticketsService.findAll();
+  async findAll() {
+    const tickets = await this.ticketsService.findAll();
 
     return {
       success: true,
@@ -27,8 +27,8 @@ export class TicketsController {
   }
 
   @Post()
-  createTicket(@Body() createTicketDto: CreateTicketDto) {
-    const newTicket = this.ticketsService.createTicket(createTicketDto);
+  async createTicket(@Body() createTicketDto: CreateTicketDto) {
+    const newTicket = await this.ticketsService.createTicket(createTicketDto);
     return {
       success: true,
       message: 'Ticket created successfully',
@@ -37,8 +37,8 @@ export class TicketsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    const ticket = this.ticketsService.findOne(id);
+  async findOne(@Param('id') id: string) {
+    const ticket = await this.ticketsService.findOne(id);
     return {
       success: true,
       message: 'Ticket retrieved successfully',
@@ -47,11 +47,11 @@ export class TicketsController {
   }
 
   @Patch(':id')
-  updateTicket(
+  async updateTicket(
     @Param('id') id: string,
     @Body() updateTicketDto: UpdateTicketDto,
   ) {
-    const updatedTicket = this.ticketsService.updateTicket(
+    const updatedTicket = await this.ticketsService.updateTicket(
       id,
       updateTicketDto.status,
     );
@@ -63,8 +63,8 @@ export class TicketsController {
   }
 
   @Delete(':id')
-  deleteTicket(@Param('id') id: string) {
-    this.ticketsService.deleteTicket(id);
+  async deleteTicket(@Param('id') id: string) {
+    await this.ticketsService.deleteTicket(id);
     
     return {
       success: true,

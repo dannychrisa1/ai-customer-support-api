@@ -1,57 +1,52 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import { CreateTicketDto } from './dto/create-ticket.dto';
-import { Ticket, TicketStatus } from './ticket.interface';
+import { TicketStatus } from './ticket.interface';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TicketsService {
-    private tickets: Ticket[] = [];
+  constructor(private readonly prisma: PrismaService) {}
 
-    createTicket(createTicketDto: CreateTicketDto): Ticket {
-       const ticket:Ticket = {
-            id:randomUUID(),
-            customerName:createTicketDto.customerName,
-            description:createTicketDto.description,
-            priority:createTicketDto.priority,
-            status:'pending',
-       }
-       
-        this.tickets.push(ticket);
-        return ticket;
+  async createTicket(createTicketDto: CreateTicketDto) {
+    return this.prisma.ticket.create({
+      data: {
+        customerName: createTicketDto.customerName,
+        description: createTicketDto.description,
+        priority: createTicketDto.priority,
+      },
+    });
+  }
+
+  async findAll() {
+    return this.prisma.ticket.findMany();
+  }
+
+  async findOne(id: string) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id },
+    });
+
+    if (!ticket) {
+      throw new NotFoundException(`Ticket with ID ${id} not found`);
     }
 
-    findAll(): Ticket[] {
-        return this.tickets;
-    }
+    return ticket;
+  }
 
-    findOne(id: string): Ticket  {
-        const ticket = this.tickets.find((ticket) => ticket.id === id);
-        
-        if(!ticket) {
-            throw new NotFoundException(`Ticket with ID ${id} not found`);
-        }
+  async updateTicket(id: string, status: TicketStatus) {
+    await this.findOne(id);
 
-        return ticket;
-    }
+    return this.prisma.ticket.update({
+      where: { id },
+      data: { status },
+    });
+  }
 
-    updateTicket(id: string, status: TicketStatus): Ticket {
-        const ticket = this.findOne(id);
+  async deleteTicket(id: string) {
+    await this.findOne(id);
 
-        ticket.status = status;
-
-        return ticket;
-    }
-
-    deleteTicket(id:string) : void{
-        const index = this.tickets.findIndex((ticket) => ticket.id === id);
-
-        if (index === -1){
-            throw new NotFoundException(`Ticket with ID ${id} not found`);
-        }
-
-        this.tickets.splice(index, 1);
-
-        
-    }
+    await this.prisma.ticket.delete({
+      where: { id },
+    });
+  }
 }
-
