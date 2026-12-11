@@ -24,10 +24,47 @@ enum TicketStatus {
 	resolved
 }
 
+enum PreferenceSource {
+	customer_provided
+	AI_inferred
+}
+
 model Ticket {
 id		String @id @default(uuid()) @db.Uuid
 customerName	String
 description	String
 priority	TicketPriority
 status		TicketStatus @default(pending)
+}
+
+model Customer {
+id		String  @id @default(uuid()) @db.Uuid
+fullName	String?
+phone		String?
+email		String?
+createdAt	DateTime @default(now())
+updatedAt	DateTime @updatedAt
+
+preferences	CustomerPreference[]
+}
+
+model CustomerPreference {
+id		String @id @default(uuid()) @db.Uuid
+category	String
+value		String
+
+customerId	String @db.Uuid
+customer	Customer @relation(fields:[customerId], references: [id])
+source		PreferenceSource @default(customer_provided)
+createdAt	DateTime @default(now())
+updatedAt	DateTime @updatedAt
+}
+
+model User {
+id		String @id @default(uuid()) @db.Uuid
+fullName	String
+email		String @unique
+password	String
+createdAt	DateTime @default(now())
+updatedAt	DateTime @updatedAt
 }
